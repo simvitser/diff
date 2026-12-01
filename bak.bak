@@ -1,0 +1,39 @@
+static void writeNodeGraph(FILE *file, const node_t *node) {
+    assert(file);
+    assert(node);
+
+    if (node == NULL) return;
+
+    // fprintf(file, "V%p[label=\"{type=%d | data=", node, node->type);
+    // fprintTreeElement(file, node);
+    // fprintf(file, " | name=%p | {<left> left | <right> right}}\"]\n", node);
+
+    fprintf(file, "V%p[label=\"{", node);
+    fprintNiceElement(file, node);
+    fprintf(file, "| {<left> | <right>}}\"]\n");
+
+    if (node->left) {
+        fprintf(file, "V%p:left -> V%p\n", node, node->left);
+        if (node->left->right || node->left->left) {
+            fprintf(file, "V%p[shape=\"Mrecord\", style=\"filled\", color=\"#808000\", fillcolor=\"#FFFFC0\"]\n", node->left);
+        } else {
+            fprintf(file, "V%p[shape=\"Mrecord\", style=\"filled\", color=\"#008080\", fillcolor=\"#C0FFFF\"]\n", node->left);
+        }
+        writeNodeGraph(file, node->left);
+    } else if (node->right) {
+        fprintf(file, "V%p:left -> NULL%p[color=\"white\"]\n", node, node);
+        fprintf(file, "NULL%p[color=\"white\", label=\"\"]\n", node);
+    }
+    if (node->right) {
+        fprintf(file, "V%p:right -> V%p\n", node, node->right);
+        if (node->right->right || node->right->left) {
+            fprintf(file, "V%p[shape=\"Mrecord\", style=\"filled\", color=\"#808000\", fillcolor=\"#FFFFC0\"]\n", node->right);
+        } else {
+            fprintf(file, "V%p[shape=\"Mrecord\", style=\"filled\", color=\"#008080\", fillcolor=\"#C0FFFF\"]\n", node->right);
+        }
+        writeNodeGraph(file, node->right);
+    } else if (node->left) {
+        fprintf(file, "V%p:right -> NULL%p[color=\"white\"]\n", node, node);
+        fprintf(file, "NULL%p[color=\"white\", label=\"\"]\n", node);
+    }
+}
