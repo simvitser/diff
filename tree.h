@@ -53,7 +53,7 @@ static const char* operator2string[] = {
 typedef union {
     operator_t op;
     double value;
-    size_t var;
+    char var;
 } treeElement_t;
 
 typedef enum {
@@ -92,16 +92,31 @@ double treeCalculate(const node_t *node);
 
 node_t* treeCopy(const node_t *node);
 
-node_t* treeDiff(const node_t *node);
-node_t* treeDiffReq(const node_t *node);
+node_t* treeDiff(const node_t *node, char var);
+node_t* treeDiffReq(const node_t *node, char var);
 
 void setupDiffLaTex(const char *filename);
 
 void destroyDiffLaTex();
 
 node_t* treeOptimize(node_t *node);
+node_t* _treeOptimize(node_t *node);
 
-bool isTreeDiff(node_t *node);
+void treePlot(size_t n, double x1, double x2, ...);
+
+void treePlotCasat(const node_t *node, const node_t *diff, double x0, double x1, double x2);
+
+bool isTreeDiff(const node_t *node, char var);
+bool isTreeConst(const node_t *node);
+
+
+void setVar(char var, double value);
+double getVar(char var);
+
+node_t *getMaklor(node_t *root, int n);
+node_t *getTaylor(node_t *root, int n, double x0);
+
+node_t *changeVar(node_t *node, char var, node_t *newvar);
 
 node_t* NewNode(nodeType_t type, treeElement_t data, node_t *left, node_t *right);
 
@@ -115,7 +130,7 @@ node_t* NewNode(nodeType_t type, treeElement_t data, node_t *left, node_t *right
 #define   _DIV(left, right) NEW_OP(OP_DIV,   (left), (right))
 #define _POWER(left, right) NEW_OP(OP_POWER, (left), (right))
 
-#define  _LN(v)    NEW_OP(OP_LN, NULL, (v))
+#define _LN(v)     NEW_OP(OP_LN, NULL, (v))
 #define _LOG(a, b) NEW_OP(OP_LOG, (a), (b))
 #define _SIN(v)    NEW_OP(OP_SIN, NULL, (v))
 #define _COS(v)    NEW_OP(OP_COS, NULL, (v))
@@ -131,12 +146,17 @@ node_t* NewNode(nodeType_t type, treeElement_t data, node_t *left, node_t *right
 #define _CTH(v)    NEW_OP(OP_CTH, NULL, (v))
 
 
-#define _DL treeDiff(node->left)
-#define _DR treeDiff(node->right)
+#define _DL treeDiff(node->left, var)
+#define _DR treeDiff(node->right, var)
 #define _CL treeCopy(node->left)
 #define _CR treeCopy(node->right)
 
 #define _L_CALC treeCalculate(node->left)
 #define _R_CALC treeCalculate(node->right)
+
+
+#define IS_CONST(dir) (node->dir->type == NODE_TYPE_CONST)
+#define READ_CMP_AND_NEW_NODE(func, _FUNC) if (!strcmp(name, func)) return _FUNC(readNodeBrackets(buffer, pos));
+
 
 #endif

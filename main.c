@@ -12,46 +12,17 @@ int main() {
     setupDiffLaTex("lat.tex");
     logInfo("<pre>");
 
-    // node_t *root = treeRead("base.tree");
+    node_t *root = treeRead("base.tree");
 
-    // node_t *left = _MUL(
-    //     _ADD(NEW_CONST(3), _MUL(NEW_CONST(5), NEW_VAR(0))),
-    //     _SUB(_MUL(NEW_CONST(4), NEW_VAR(0)), NEW_CONST(10))
-    // );
-    //
-    // node_t *right = _MUL(
-    //     _SUB(NEW_CONST(6), _MUL(NEW_CONST(2), NEW_VAR(0))),
-    //     NEW_VAR(0)
-    // );
-    //
-    // node_t *root = NEW_OP(OP_ADD, left, right);
-
-    // node_t *root = _POWER(NEW_VAR(0), NEW_CONST(3));
-    //
-    // node_t *root = _POWER(
-    //     _ADD(NEW_CONST(1), NEW_VAR(0)),
-    //     _SUB(NEW_CONST(5), NEW_VAR(0))
-    // );
-    
-    node_t *root = _ADD(
-        _SIN(
-            _ADD(
-                _MUL(NEW_CONST(15), _POWER(NEW_VAR(0), NEW_CONST(3))),
-                NEW_CONST(9)
-            )
-        ),
-        _POWER(
-            _COS(_SUB(_MUL(NEW_CONST(15), NEW_VAR(0)), NEW_CONST(7))),
-            NEW_CONST(3)
-        )
-    );
+    setVar('x', 10);
+    setVar('y', 20);
 
     treeDump(root);
 
     treePprint(root);
     printf("\n\n");
 
-    node_t *diff = treeDiff(root);
+    node_t *diff = treeDiff(root, 'x');
 
     treeDump(diff);
 
@@ -75,10 +46,22 @@ int main() {
     treePprint(diff);
     printf("\n\n");
     
-    printf("ans = %lf\n", treeCalculate(root));
+    printf("ans = %lf\n\n", treeCalculate(root));
+
+    node_t *taylor = getTaylor(root, 10, 1.0);
+    node_t *casat  = getTaylor(root, 1, 1.0);
+    treePprint(taylor);
+    printf("\n");
+
+    treePlot(3, 0.9, 1.1, root, taylor, casat);
+
+    treePlotCasat(root, diff, 1.0, 0.9, 1.1);
+    // treePlotN(root, taylor, casat, 0.9, 1.1); 
 
     treeDestroy(root);
     treeDestroy(diff);
+    treeDestroy(taylor);
+    treeDestroy(casat);
     
     destroyDiffLaTex();
     logDestroy();

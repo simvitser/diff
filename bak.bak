@@ -37,3 +37,78 @@ static void writeNodeGraph(FILE *file, const node_t *node) {
         fprintf(file, "NULL%p[color=\"white\", label=\"\"]\n", node);
     }
 }
+
+static node_t* readNode(char **buffer) {
+    assert(buffer);
+    assert(*buffer);
+
+    // logInfo("start readNode: symb %c", **buffer);
+    // logInfo("buf_now = %.30s", *buffer);
+    
+    *buffer += 1;
+
+    int shift = 0;
+
+    nodeType_t type = NODE_TYPE_CONST;
+    if (sscanf(*buffer, "%d%n", &type, &shift) != 1) {
+        logError("strange... can't scanf");
+        return NULL;
+    }
+    *buffer += shift;
+
+    // logInfo("now read node_type = %d", type);
+    // logInfo("--------------------\nbuf_now = %.30s\n---------------------\n", *buffer);
+
+    node_t *node = (node_t*)calloc(1, sizeof(node_t));
+    if (!node) return NULL;
+    
+    node->type = type;
+
+    switch (type) {
+        case NODE_TYPE_CONST: {
+            double data = 0;
+            sscanf(*buffer, "%lg%n", &data, &shift);
+            *buffer += shift;
+            node->data.value = data;
+            break;
+        }
+        case NODE_TYPE_OPERATOR: {
+            operator_t data = OP_ADD;
+            sscanf(*buffer, "%d%n", &data, &shift);
+            *buffer += shift;
+            while (**buffer != ']') *buffer += 1;
+            *buffer += 1;
+            node->data.op = data;
+            break;
+        }
+        case NODE_TYPE_VAR: {
+            size_t data = 0;
+            sscanf(*buffer, "%zu%n", &data, &shift);
+            *buffer += shift;
+            while (**buffer != ']') *buffer += 1;
+            *buffer += 1;
+            node->data.var = data;
+            break;
+        }
+    }
+
+    // logInfo("now after skip ]");
+    // logInfo("--------------------\nbuf_now = %.30s\n---------------------\n", *buffer);
+
+    while (isspace(**buffer)) *buffer += 1;
+
+    if (**buffer == '(') node->left  = readNode(buffer);
+    if (**buffer == '(') {
+        node->right = readNode(buffer);
+    } else {
+        node->right = node->left;
+        node->left = NULL;
+    }
+
+    // logInfo("node at %p data = " TREE_ELEMENT_FORMATER " left: %p, right: %p", node, node->data, node->left, node->right);
+
+    *buffer += 1;
+    while (isspace(**buffer)) *buffer += 1;
+
+    return node;
+}
